@@ -1,0 +1,22 @@
+# Go-Serial-Detector
+
+> Go library that lists active serial ports on Linux (`/dev/ttyS*` and
+> `/dev/ttyUSB*`). `serialdet.List()` returns port descriptions and device
+> paths. Information is obtained from procfs (root only), udev
+> (`/dev/serial/by-id`), or sysfs (`/sys/class/tty`), trying each source in
+> that order until one succeeds.
+
+Module: `github.com/hedhyw/Go-Serial-Detector` (Go, Linux only).
+
+Import path:
+- `github.com/hedhyw/Go-Serial-Detector/pkg/v1/serialdet` — `List() ([]SerialPortInfo, error)`; `SerialPortInfo.Description()` (serial ID or driver name) and `SerialPortInfo.Path()` (absolute device path)
+
+The root-level `serialdet` package is a deprecated wrapper kept for
+backward compatibility; use `pkg/v1/serialdet` instead.
+
+## Docs
+
+- [README](https://github.com/hedhyw/Go-Serial-Detector/blob/development/README.md): purpose, OS support, installation, usage example
+- [AGENTS.md](https://github.com/hedhyw/Go-Serial-Detector/blob/development/AGENTS.md): guide for coding agents — API summary, platform notes, commands
+- [API reference](https://pkg.go.dev/github.com/hedhyw/Go-Serial-Detector/pkg/v1/serialdet): godoc for the package
+- [Example](https://github.com/hedhyw/Go-Serial-Detector/blob/development/example/main.go): runnable program printing detected ports
