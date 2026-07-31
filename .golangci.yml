@@ -1,0 +1,15 @@
+version: "2"
+
+linters:
+  default: standard
+  enable:
+    - misspell
+    - revive
+    - unconvert
+    - unparam
+    - wastedassign
+
+formatters:
+  enable:
+    - gofmt
+    - goimports
