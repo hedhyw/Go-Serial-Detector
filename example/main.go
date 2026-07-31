@@ -1,3 +1,5 @@
+// Package main demonstrates how to list active serial ports using
+// the serialdet package.
 package main
 
 import (

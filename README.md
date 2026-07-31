@@ -10,27 +10,37 @@ In linux systems information is obtained from `udev`, `sysfs` or `procfs`.
 
 This package currently supports only linux systems.
 
+# Installation
+
+```sh
+go get github.com/hedhyw/Go-Serial-Detector/pkg/v1/serialdet
+```
+
 # Usage
 
 ```golang
-import (
-  "log"
+package main
 
-  "github.com/hedhyw/Go-Serial-Detector/pkg/v1/serialdet"
+import (
+	"log"
+
+	"github.com/hedhyw/Go-Serial-Detector/pkg/v1/serialdet"
 )
 
-if list, err := serialdet.List(); err == nil {
-  for _, p := range list {
-    // p.Description():
-    //   returns short information about serial port.
-    // p.Path():
-    //   returns path to device, for example: "/dev/ttyUSB1".
-    log.Print(p.Description(), " ", p.Path())
-  }
-}
+func main() {
+	list, err := serialdet.List()
+	if err != nil {
+		log.Fatal(err)
+	}
 
+	for _, p := range list {
+		// p.Description():
+		//   returns short information about serial port.
+		// p.Path():
+		//   returns path to device, for example: "/dev/ttyUSB1".
+		log.Print(p.Description(), " ", p.Path())
+	}
+}
 ```
 
-# How to get
-
-`go get github.com/hedhyw/Go-Serial-Detector/pkg/v1/serialdet`
+A runnable example is available in [example/main.go](example/main.go).
