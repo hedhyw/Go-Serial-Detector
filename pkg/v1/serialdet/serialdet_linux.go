@@ -3,12 +3,9 @@ package serialdet
 
 import (
 	"bufio"
-	"io/ioutil"
 	"os"
-	"os/exec"
 	"path"
 	"regexp"
-	"strconv"
 	"strings"
 )
 
@@ -42,16 +39,7 @@ func getListFunctions() [3]listFunc {
 
 // isRoot checks that user has root privileges.
 func isRoot() bool {
-	cmd := exec.Command("id", "-u")
-
-	out, err := cmd.Output()
-	if err != nil {
-		return false
-	}
-
-	userID, err := strconv.Atoi(strings.TrimSpace(string(out)))
-
-	return err == nil && userID == rootID
+	return os.Geteuid() == rootID
 }
 
 // procfsList parses /proc/tty/driver/*serial.
@@ -60,36 +48,48 @@ func procfsList() ([]SerialPortInfo, error) {
 		return nil, ErrPermissionDenied
 	}
 
-	var parser procfsParser
 	ports := make([]SerialPortInfo, 0)
 	for _, procFN := range getProcFiles() {
-		parser.Reset()
-
-		f, err := os.Open(procFN)
+		procPorts, err := parseProcFile(procFN)
 		if err != nil {
 			return nil, err
 		}
 
-		scanner := bufio.NewScanner(f)
-		for scanner.Scan() {
-			if err = parser.AddLine(scanner.Text()); err != nil {
-				return nil, err
-			}
-		}
-
-		if err = scanner.Err(); err != nil {
-			return nil, err
-		}
-
-		ports = append(ports, parser.GetList()...)
+		ports = append(ports, procPorts...)
 	}
 
 	return ports, nil
 }
 
+// parseProcFile parses a single /proc/tty/driver/* file.
+func parseProcFile(name string) ([]SerialPortInfo, error) {
+	f, err := os.Open(name)
+	if err != nil {
+		return nil, err
+	}
+
+	defer func() { _ = f.Close() }()
+
+	var parser procfsParser
+	parser.Reset()
+
+	scanner := bufio.NewScanner(f)
+	for scanner.Scan() {
+		if err = parser.AddLine(scanner.Text()); err != nil {
+			return nil, err
+		}
+	}
+
+	if err = scanner.Err(); err != nil {
+		return nil, err
+	}
+
+	return parser.GetList(), nil
+}
+
 // uDevList parses /dev/serial/by-id.
 func udevList() ([]SerialPortInfo, error) {
-	files, err := ioutil.ReadDir(udevSerialPath)
+	files, err := os.ReadDir(udevSerialPath)
 	if err != nil {
 		return nil, err
 	}
@@ -116,7 +116,7 @@ func udevList() ([]SerialPortInfo, error) {
 // sysfsList returns only usb-serial devices
 // using information from /sys/class/tty/*
 func sysfsList() ([]SerialPortInfo, error) {
-	files, err := ioutil.ReadDir(sysfsTTYPath)
+	files, err := os.ReadDir(sysfsTTYPath)
 	if err != nil {
 		return nil, err
 	}
@@ -147,6 +147,8 @@ func getUeventInfo(p string) (string, error) {
 	if err != nil {
 		return "", err
 	}
+
+	defer func() { _ = f.Close() }()
 
 	scanner := bufio.NewScanner(f)
 	for scanner.Scan() {
